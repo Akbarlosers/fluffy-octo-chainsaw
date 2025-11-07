@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZType Clone - Demo dengan Fitur Advanced</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="advanced-styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Header dengan skor dan info -->
+        <div class="game-header">
+            <div class="score">Skor: <span id="score">0</span></div>
+            <div class="lives">Nyawa: <span id="lives">3</span></div>
+            <div class="level">Level: <span id="level">1</span></div>
+            <div class="combo">Combo: <span id="combo">0</span></div>
+            <button id="muteButton" class="mute-btn">🔊</button>
+        </div>
+
+        <!-- Area permainan utama -->
+        <div class="game-area" id="gameArea">
+            <!-- Musuh akan muncul di sini -->
+            <!-- Canvas untuk particles -->
+            <canvas id="particleCanvas"></canvas>
+        </div>
+
+        <!-- Input area untuk mengetik -->
+        <div class="input-area">
+            <input type="text" id="playerInput" placeholder="Ketik kata untuk menembak musuh..." autocomplete="off">
+            <div class="current-word">Target: <span id="currentTarget">-</span></div>
+            <div class="typing-stats">
+                <span>WPM: <span id="wpm">0</span></span>
+                <span>Akurasi: <span id="accuracy">100%</span></span>
+            </div>
+        </div>
+
+        <!-- Menu start/game over -->
+        <div class="menu" id="startMenu">
+            <h1>ZType Clone - Advanced</h1>
+            <p>Game typing shooter dengan fitur-fitur canggih!</p>
+            
+            <!-- Difficulty Selector -->
+            <div class="difficulty-selector">
+                <h3>Pilih Tingkat Kesulitan:</h3>
+                <button class="difficulty-button difficulty-easy selected" data-difficulty="easy">
+                    Easy - Santai dan belajar
+                </button>
+                <button class="difficulty-button difficulty-normal" data-difficulty="normal">
+                    Normal - Tantangan seimbang
+                </button>
+                <button class="difficulty-button difficulty-hard" data-difficulty="hard">
+                    Hard - Untuk yang berpengalaman
+                </button>
+                <button class="difficulty-button difficulty-nightmare" data-difficulty="nightmare">
+                    Nightmare - Hanya untuk master!
+                </button>
+            </div>
+            
+            <button id="startButton">Mulai Game</button>
+            <button id="highScoreButton">High Scores</button>
+            <button id="achievementButton">Achievements</button>
+            
+            <div class="instructions">
+                <h3>Fitur Baru:</h3>
+                <ul>
+                    <li>🎵 Efek suara dan musik</li>
+                    <li>💥 Sistem partikel dan efek visual</li>
+                    <li>⚡ Power-ups: Slow Motion, Multi-shot, Shield</li>
+                    <li>🏆 Sistem achievement dan high score</li>
+                    <li>👾 Berbagai jenis musuh dengan kemampuan unik</li>
+                    <li>🎯 Combo system untuk bonus poin</li>
+                    <li>📊 Statistik typing real-time</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="menu hidden" id="gameOverMenu">
+            <h1>Game Over!</h1>
+            <p>Skor Akhir: <span id="finalScore">0</span></p>
+            <p>Level Tertinggi: <span id="finalLevel">1</span></p>
+            <p>WPM Tertinggi: <span id="finalWPM">0</span></p>
+            <div id="newHighScore" class="hidden">
+                <h3>🎉 High Score Baru!</h3>
+                <input type="text" id="playerName" placeholder="Masukkan nama Anda" maxlength="20">
+            </div>
+            <button id="restartButton">Main Lagi</button>
+            <button id="mainMenuButton">Menu Utama</button>
+        </div>
+
+        <!-- High Score Modal -->
+        <div class="highscore-modal hidden" id="highScoreModal">
+            <div class="highscore-content">
+                <h3>🏆 High Scores</h3>
+                <div id="highScoreList"></div>
+                <button id="closeHighScore">Tutup</button>
+            </div>
+        </div>
+
+        <!-- Achievement Modal -->
+        <div class="highscore-modal hidden" id="achievementModal">
+            <div class="highscore-content">
+                <h3>🏅 Achievements</h3>
+                <div id="achievementList"></div>
+                <button id="closeAchievement">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Elements -->
+    <audio id="shootSound" preload="auto">
+        <source src="sounds/shoot.mp3" type="audio/mpeg">
+        <source src="sounds/shoot.ogg" type="audio/ogg">
+    </audio>
+    <audio id="explosionSound" preload="auto">
+        <source src="sounds/explosion.mp3" type="audio/mpeg">
+        <source src="sounds/explosion.ogg" type="audio/ogg">
+    </audio>
+    <audio id="powerupSound" preload="auto">
+        <source src="sounds/powerup.mp3" type="audio/mpeg">
+        <source src="sounds/powerup.ogg" type="audio/ogg">
+    </audio>
+    <audio id="bgMusic" preload="auto" loop>
+        <source src="sounds/background.mp3" type="audio/mpeg">
+        <source src="sounds/background.ogg" type="audio/ogg">
+    </audio>
+
+    <script src="advanced-features.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Demo initialization dengan fitur advanced
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize advanced features
+            window.soundManager = new SoundManager();
+            window.particleSystem = new ParticleSystem(document.getElementById('gameArea'));
+            window.highScoreManager = new HighScoreManager();
+            window.achievementManager = new AchievementManager();
+            window.difficultyManager = new DifficultyManager();
+            
+            // Load sounds (jika file audio tersedia)
+            try {
+                soundManager.loadSound('shoot', 'sounds/shoot.mp3');
+                soundManager.loadSound('explosion', 'sounds/explosion.mp3');
+                soundManager.loadSound('powerup', 'sounds/powerup.mp3');
+                soundManager.loadSound('bgMusic', 'sounds/background.mp3');
+            } catch (e) {
+                console.log('Audio files not found, continuing without sound');
+            }
+            
+            // Setup difficulty selector
+            document.querySelectorAll('.difficulty-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    document.querySelectorAll('.difficulty-button').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    gameState.selectedDifficulty = this.dataset.difficulty;
+                });
+            });
+            
+            // Setup modal buttons
+            document.getElementById('highScoreButton').addEventListener('click', showHighScores);
+            document.getElementById('achievementButton').addEventListener('click', showAchievements);
+            document.getElementById('closeHighScore').addEventListener('click', hideHighScores);
+            document.getElementById('closeAchievement').addEventListener('click', hideAchievements);
+            document.getElementById('mainMenuButton').addEventListener('click', showMainMenu);
+            document.getElementById('muteButton').addEventListener('click', toggleMute);
+            
+            // Initialize default difficulty
+            gameState.selectedDifficulty = 'easy';
+        });
+        
+        function showHighScores() {
+            const modal = document.getElementById('highScoreModal');
+            const list = document.getElementById('highScoreList');
+            list.innerHTML = highScoreManager.displayHighScores();
+            modal.classList.remove('hidden');
+        }
+        
+        function hideHighScores() {
+            document.getElementById('highScoreModal').classList.add('hidden');
+        }
+        
+        function showAchievements() {
+            const modal = document.getElementById('achievementModal');
+            const list = document.getElementById('achievementList');
+            
+            let html = '<div class="achievement-grid">';
+            Object.entries(achievementManager.achievements).forEach(([id, achievement]) => {
+                const status = achievement.unlocked ? '✅' : '❌';
+                const className = achievement.unlocked ? 'unlocked' : 'locked';
+                html += `
+                    <div class="achievement-item ${className}">
+                        <span class="achievement-status">${status}</span>
+                        <strong>${achievement.name}</strong>
+                        <p>${achievement.description}</p>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            list.innerHTML = html;
+            modal.classList.remove('hidden');
+        }
+        
+        function hideAchievements() {
+            document.getElementById('achievementModal').classList.add('hidden');
+        }
+        
+        function showMainMenu() {
+            document.getElementById('gameOverMenu').classList.add('hidden');
+            document.getElementById('startMenu').classList.remove('hidden');
+        }
+        
+        function toggleMute() {
+            soundManager.toggleMute();
+            const button = document.getElementById('muteButton');
+            button.textContent = soundManager.isMuted ? '🔇' : '🔊';
+        }
+    </script>
+</body>
+</html>

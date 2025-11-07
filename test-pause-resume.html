@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pause/Resume Test - WordStrike</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .test-area {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .animation-box {
+            width: 100%;
+            height: 200px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .moving-ball {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #00ff41, #00d4ff);
+            border-radius: 50%;
+            position: absolute;
+            top: 80px;
+            box-shadow: 0 0 20px rgba(0,255,65,0.5);
+            transition: left 0.016s linear;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #00ff41, #00d4ff);
+            color: #0c0c0c;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button.pause {
+            background: linear-gradient(135deg, #ff4757, #ff6348);
+        }
+        
+        button.resume {
+            background: linear-gradient(135deg, #00ff41, #00d4ff);
+        }
+        
+        .status {
+            text-align: center;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+        }
+        
+        .status.playing {
+            background: rgba(0,255,65,0.2);
+            border: 2px solid #00ff41;
+        }
+        
+        .status.paused {
+            background: rgba(255,71,87,0.2);
+            border: 2px solid #ff4757;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        
+        .instructions {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            list-style-position: inside;
+            line-height: 1.8;
+        }
+        
+        .test-results {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .test-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 5px;
+        }
+        
+        .test-item.pass {
+            border-left: 4px solid #00ff41;
+        }
+        
+        .test-item.fail {
+            border-left: 4px solid #ff4757;
+        }
+        
+        .test-icon {
+            font-size: 1.5em;
+            margin-right: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Pause/Resume Test</h1>
+        
+        <div class="test-area">
+            <div class="status" id="status">Ready to Start</div>
+            
+            <div class="animation-box">
+                <div class="moving-ball" id="ball"></div>
+            </div>
+            
+            <div class="controls">
+                <button onclick="startTest()" id="startBtn">▶️ Start Test</button>
+                <button onclick="pauseTest()" id="pauseBtn" class="pause" disabled>⏸️ Pause</button>
+                <button onclick="resumeTest()" id="resumeBtn" class="resume" disabled>▶️ Resume</button>
+                <button onclick="resetTest()" id="resetBtn">🔄 Reset</button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-label">Frames</div>
+                    <div class="stat-value" id="frameCount">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Pause Count</div>
+                    <div class="stat-value" id="pauseCount">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">State</div>
+                    <div class="stat-value" id="stateDisplay">IDLE</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>📋 Test Instructions</h3>
+            <ul>
+                <li>Click <strong>Start Test</strong> to begin the animation</li>
+                <li>The ball should move continuously from left to right</li>
+                <li>Click <strong>Pause</strong> to freeze the animation</li>
+                <li>Click <strong>Resume</strong> to continue from where it stopped</li>
+                <li>Try pausing and resuming multiple times</li>
+                <li>The ball should never jump or freeze permanently</li>
+                <li>Press <strong>ESC</strong> to pause, <strong>Space</strong> to resume</li>
+            </ul>
+        </div>
+        
+        <div class="test-results">
+            <h3>✅ Test Results</h3>
+            <div id="testResults"></div>
+        </div>
+    </div>
+    
+    <script>
+        let gameState = 'idle';
+        let animationFrameId = null;
+        let ballPosition = 0;
+        let frameCount = 0;
+        let pauseCount = 0;
+        let lastUpdate = 0;
+        let testResults = [];
+        
+        const ball = document.getElementById('ball');
+        const status = document.getElementById('status');
+        const frameCountEl = document.getElementById('frameCount');
+        const pauseCountEl = document.getElementById('pauseCount');
+        const stateDisplay = document.getElementById('stateDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resumeBtn = document.getElementById('resumeBtn');
+        
+        function gameLoop() {
+            // CRITICAL: Always schedule next frame FIRST
+            animationFrameId = requestAnimationFrame(gameLoop);
+            
+            // Only update when playing
+            if (gameState !== 'playing') return;
+            
+            const currentTime = performance.now();
+            const deltaTime = currentTime - lastUpdate;
+            lastUpdate = currentTime;
+            
+            // Update ball position
+            ballPosition += 0.5;
+            if (ballPosition > 760) {
+                ballPosition = 0;
+            }
+            
+            ball.style.left = ballPosition + 'px';
+            
+            // Update frame count
+            frameCount++;
+            frameCountEl.textContent = frameCount;
+        }
+        
+        function startTest() {
+            if (gameState === 'playing') return;
+            
+            gameState = 'playing';
+            lastUpdate = performance.now();
+            
+            updateUI();
+            gameLoop();
+            
+            addTestResult(true, 'Game loop started successfully');
+            
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+            resumeBtn.disabled = true;
+        }
+        
+        function pauseTest() {
+            if (gameState !== 'playing') return;
+            
+            const positionBeforePause = ballPosition;
+            gameState = 'paused';
+            pauseCount++;
+            pauseCountEl.textContent = pauseCount;
+            
+            updateUI();
+            
+            // Test: Ball should stop moving
+            setTimeout(() => {
+                if (ballPosition === positionBeforePause) {
+                    addTestResult(true, `Pause #${pauseCount}: Ball stopped correctly`);
+                } else {
+                    addTestResult(false, `Pause #${pauseCount}: Ball continued moving!`);
+                }
+            }, 100);
+            
+            pauseBtn.disabled = true;
+            resumeBtn.disabled = false;
+        }
+        
+        function resumeTest() {
+            if (gameState !== 'paused') return;
+            
+            const positionBeforeResume = ballPosition;
+            gameState = 'playing';
+            lastUpdate = performance.now();
+            
+            updateUI();
+            
+            // Test: Ball should continue moving
+            setTimeout(() => {
+                if (ballPosition > positionBeforeResume) {
+                    addTestResult(true, `Resume #${pauseCount}: Ball continued correctly`);
+                } else {
+                    addTestResult(false, `Resume #${pauseCount}: Ball didn't resume!`);
+                }
+            }, 100);
+            
+            pauseBtn.disabled = false;
+            resumeBtn.disabled = true;
+        }
+        
+        function resetTest() {
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+            
+            gameState = 'idle';
+            ballPosition = 0;
+            frameCount = 0;
+            pauseCount = 0;
+            testResults = [];
+            
+            ball.style.left = '0px';
+            frameCountEl.textContent = '0';
+            pauseCountEl.textContent = '0';
+            
+            updateUI();
+            document.getElementById('testResults').innerHTML = '';
+            
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            resumeBtn.disabled = true;
+        }
+        
+        function updateUI() {
+            status.className = 'status ' + gameState;
+            stateDisplay.textContent = gameState.toUpperCase();
+            
+            if (gameState === 'playing') {
+                status.textContent = '▶️ Playing - Ball is moving';
+            } else if (gameState === 'paused') {
+                status.textContent = '⏸️ Paused - Ball is frozen';
+            } else {
+                status.textContent = 'Ready to Start';
+            }
+        }
+        
+        function addTestResult(pass, message) {
+            testResults.push({ pass, message });
+            
+            const resultsDiv = document.getElementById('testResults');
+            const item = document.createElement('div');
+            item.className = 'test-item ' + (pass ? 'pass' : 'fail');
+            item.innerHTML = `
+                <span class="test-icon">${pass ? '✅' : '❌'}</span>
+                <div>${message}</div>
+            `;
+            resultsDiv.appendChild(item);
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (gameState === 'playing') {
+                    pauseTest();
+                } else if (gameState === 'paused') {
+                    resumeTest();
+                }
+            } else if (e.key === ' ' && gameState === 'paused') {
+                e.preventDefault();
+                resumeTest();
+            }
+        });
+        
+        // Initial UI update
+        updateUI();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description" content="WordStrike - Advanced Typing Shooter Game with Indonesian words">
+    <meta name="keywords" content="typing game, shooter, wordstrike, bahasa indonesia, typing speed">
+    <meta name="author" content="WordStrike Developer">
+
+    <!-- Preload critical resources -->
+    <link rel="preload" href="styles.css" as="style">
+    <link rel="preload" href="script.js" as="script">
+    <link rel="preload" href="words.json" as="fetch" crossorigin="anonymous">
+
+    <title>WordStrike - Advanced Typing Shooter</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="immersive-styles.css">
+    <link rel="stylesheet" href="performance-styles.css">
+    <link rel="stylesheet" href="audio-styles.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#0c0c0c">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2>Loading WordStrike...</h2>
+            <div class="loading-progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <p id="loadingText">Initializing game engine...</p>
+        </div>
+    </div>
+
+    <!-- Main Game Container -->
+    <div class="game-container" id="gameContainer">
+        <!-- Game Header with HUD -->
+        <header class="game-header" role="banner">
+            <div class="hud-left">
+                <div class="score-display">
+                    <span class="label">Score:</span>
+                    <span id="score" class="value">0</span>
+                </div>
+                <div class="level-display">
+                    <span class="label">Level:</span>
+                    <span id="level" class="value">1</span>
+                </div>
+            </div>
+
+            <div class="hud-center">
+                <div class="hp-container">
+                    <span class="label">HP:</span>
+                    <div class="hp-bar-container">
+                        <div class="hp-bar" id="hpBar">
+                            <div class="hp-fill" id="hpFill"></div>
+                            <span class="hp-text" id="hpText">100/100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hud-right">
+                <div class="performance-monitor" id="performanceMonitor">
+                    <span class="fps" id="fpsCounter">60 FPS</span>
+                </div>
+                <button id="pauseButton" class="control-btn" aria-label="Pause Game">⏸️</button>
+                <button id="muteButton" class="control-btn" aria-label="Toggle Sound">🔊</button>
+            </div>
+        </header>
+
+        <!-- Main Game Area -->
+        <main class="game-area" id="gameArea" role="main">
+            <!-- Enemies and projectiles will be spawned here -->
+            <canvas id="particleCanvas" class="particle-canvas"></canvas>
+
+            <!-- Game State Overlays -->
+            <div id="pauseOverlay" class="game-overlay hidden">
+                <div class="overlay-content">
+                    <h2>Game Paused</h2>
+                    <button id="resumeButton" class="btn btn-primary">Resume</button>
+                    <button id="mainMenuButton" class="btn btn-secondary">Main Menu</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Input Section -->
+        <section class="input-section" role="region" aria-label="Game Input">
+            <div class="input-container">
+                <div class="target-display">
+                    <span class="label">Target:</span>
+                    <span id="currentTarget" class="target-word">-</span>
+                    <div class="typing-progress" id="typingProgress"></div>
+                </div>
+
+                <div class="input-wrapper">
+                    <input
+                        type="text"
+                        id="playerInput"
+                        class="player-input"
+                        placeholder="Type words to destroy enemies..."
+                        autocomplete="off"
+                        autocorrect="off"
+                        autocapitalize="off"
+                        spellcheck="false"
+                        aria-label="Type words to destroy enemies"
+                        maxlength="50"
+                    >
+                    <div class="input-feedback" id="inputFeedback"></div>
+                </div>
+
+                <div class="game-stats">
+                    <div class="stat">
+                        <span class="stat-label">WPM:</span>
+                        <span id="wpmCounter" class="stat-value">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Accuracy:</span>
+                        <span id="accuracyCounter" class="stat-value">100%</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Combo:</span>
+                        <span id="comboCounter" class="stat-value">0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Menu Screens -->
+    <div class="menu-screen" id="startMenu">
+        <div class="menu-content">
+            <header class="menu-header">
+                <h1>WordStrike</h1>
+                <p class="subtitle">Advanced Typing Shooter Game</p>
+            </header>
+
+            <nav class="menu-nav">
+                <button id="startButton" class="btn btn-primary btn-large">Start Game</button>
+                <button id="highScoreButton" class="btn btn-secondary">High Scores</button>
+                <button id="settingsButton" class="btn btn-secondary">Settings</button>
+                <button id="instructionsButton" class="btn btn-secondary">How to Play</button>
+            </nav>
+
+            <div class="game-preview">
+                <div class="preview-stats">
+                    <div class="preview-stat">
+                        <span class="number">3</span>
+                        <span class="label">Enemy Types</span>
+                    </div>
+                    <div class="preview-stat">
+                        <span class="number">150+</span>
+                        <span class="label">Indonesian Words</span>
+                    </div>
+                    <div class="preview-stat">
+                        <span class="number">∞</span>
+                        <span class="label">Levels</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-screen hidden" id="gameOverMenu">
+        <div class="menu-content">
+            <header class="menu-header">
+                <h1>Game Over</h1>
+                <div class="final-stats">
+                    <div class="final-stat">
+                        <span class="label">Final Score:</span>
+                        <span id="finalScore" class="value">0</span>
+                    </div>
+                    <div class="final-stat">
+                        <span class="label">Level Reached:</span>
+                        <span id="finalLevel" class="value">1</span>
+                    </div>
+                    <div class="final-stat">
+                        <span class="label">Max WPM:</span>
+                        <span id="finalWPM" class="value">0</span>
+                    </div>
+                    <div class="final-stat">
+                        <span class="label">Accuracy:</span>
+                        <span id="finalAccuracy" class="value">100%</span>
+                    </div>
+                </div>
+
+                <div id="newHighScore" class="new-highscore hidden">
+                    <h3>🎉 New High Score!</h3>
+                    <div class="name-input-container">
+                        <input
+                            type="text"
+                            id="playerName"
+                            placeholder="Enter your name"
+                            maxlength="20"
+                            class="name-input"
+                        >
+                        <button id="saveScoreButton" class="btn btn-primary">Save</button>
+                    </div>
+                </div>
+            </header>
+
+            <nav class="menu-nav">
+                <button id="restartButton" class="btn btn-primary">Play Again</button>
+                <button id="backToMenuButton" class="btn btn-secondary">Main Menu</button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden">
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2>Settings</h2>
+                <button id="closeSettings" class="close-btn" aria-label="Close Settings">&times;</button>
+            </header>
+
+            <div class="modal-body">
+                <!-- Audio Settings Section -->
+                <div class="audio-settings-section">
+                    <h3 class="audio-settings-title">🔊 Pengaturan Audio</h3>
+
+                    <div class="volume-control">
+                        <div class="volume-label">
+                            <span>Volume Utama</span>
+                            <span class="volume-value" id="masterVolumeValue">70%</span>
+                        </div>
+                        <input type="range" id="masterVolumeSlider" class="volume-slider" min="0" max="100" value="70">
+                    </div>
+
+                    <div class="volume-control">
+                        <div class="volume-label">
+                            <span>Volume Efek Suara</span>
+                            <span class="volume-value" id="sfxVolumeValue">80%</span>
+                        </div>
+                        <input type="range" id="sfxVolumeSlider" class="volume-slider" min="0" max="100" value="80">
+                    </div>
+
+                    <div class="volume-control">
+                        <div class="volume-label">
+                            <span>Volume Musik</span>
+                            <span class="volume-value" id="musicVolumeValue">60%</span>
+                        </div>
+                        <input type="range" id="musicVolumeSlider" class="volume-slider" min="0" max="100" value="60">
+                    </div>
+
+                    <div class="mute-button-container">
+                        <button id="muteButton" class="mute-button">
+                            <span class="mute-icon">🔊</span>
+                            <span class="mute-text">Bisukan Semua</span>
+                        </button>
+                    </div>
+
+                    <div class="test-buttons-container">
+                        <button class="test-sound-btn" data-sound="keystroke">Test Keystroke</button>
+                        <button class="test-sound-btn" data-sound="wordComplete">Test Word Complete</button>
+                        <button class="test-sound-btn" data-sound="enemyDestroy">Test Enemy Destroy</button>
+                        <button class="test-sound-btn" data-sound="levelUp">Test Level Up</button>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <label for="difficultySelect">Difficulty:</label>
+                    <select id="difficultySelect" class="select">
+                        <option value="easy">Easy</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="hard">Hard</option>
+                        <option value="nightmare">Nightmare</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="particlesToggle" checked>
+                        <span class="checkmark"></span>
+                        Enable Particle Effects
+                    </label>
+                </div>
+
+                <div class="setting-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="performanceMode">
+                        <span class="checkmark"></span>
+                        Performance Mode
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions Modal -->
+    <div id="instructionsModal" class="modal hidden">
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2>How to Play</h2>
+                <button id="closeInstructions" class="close-btn" aria-label="Close Instructions">&times;</button>
+            </header>
+
+            <div class="modal-body">
+                <div class="instructions-content">
+                    <section class="instruction-section">
+                        <h3>🎯 Objective</h3>
+                        <p>Type words that appear on enemies to destroy them before they reach the bottom of the screen.</p>
+                    </section>
+
+                    <section class="instruction-section">
+                        <h3>👾 Enemy Types</h3>
+                        <div class="enemy-types">
+                            <div class="enemy-type">
+                                <span class="enemy-icon easy">E</span>
+                                <div class="enemy-info">
+                                    <strong>Easy Enemies</strong>
+                                    <p>2-5 letter words, 1 HP, slow movement</p>
+                                </div>
+                            </div>
+                            <div class="enemy-type">
+                                <span class="enemy-icon medium">M</span>
+                                <div class="enemy-info">
+                                    <strong>Medium Enemies</strong>
+                                    <p>6-8 letter words, shoots projectiles</p>
+                                </div>
+                            </div>
+                            <div class="enemy-type">
+                                <span class="enemy-icon hard">H</span>
+                                <div class="enemy-info">
+                                    <strong>Hard Enemies</strong>
+                                    <p>9+ letter words, spawns minions</p>
+                                </div>
+                            </div>
+                            <div class="enemy-type">
+                                <span class="enemy-icon special">⭐</span>
+                                <div class="enemy-info">
+                                    <strong>Special Enemies</strong>
+                                    <p>10-15 letter words, grants power-ups when destroyed</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="instruction-section">
+                        <h3>⚡ Game Mechanics</h3>
+                        <ul>
+                            <li>Start typing any word to target that enemy</li>
+                            <li>Complete the word to destroy the enemy</li>
+                            <li>Avoid projectiles and enemies reaching the bottom</li>
+                            <li>Your HP regenerates slowly over time</li>
+                            <li>Build combos for bonus points</li>
+                        </ul>
+                    </section>
+
+                    <section class="instruction-section">
+                        <h3>🌟 Special Power-ups</h3>
+                        <p>Destroy special enemies (marked with ⭐) to gain random power-ups:</p>
+                        <ul>
+                            <li><strong>💚 Health Restoration:</strong> Restore 25-50 HP instantly</li>
+                            <li><strong>🛡️ Temporary Shield:</strong> Become immune to damage for 30 seconds</li>
+                            <li><strong>⏰ Slow Motion:</strong> All enemies move 50% slower for 18 seconds</li>
+                        </ul>
+                        <p>Special enemies appear rarely after level 3 and use longer, more challenging words.</p>
+                    </section>
+
+                    <section class="instruction-section">
+                        <h3>🎮 Controls</h3>
+                        <ul>
+                            <li><kbd>Type</kbd> - Target and destroy enemies</li>
+                            <li><kbd>Esc</kbd> - Pause game</li>
+                            <li><kbd>Space</kbd> - Resume game (when paused)</li>
+                        </ul>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- High Scores Modal -->
+    <div id="highScoresModal" class="modal hidden">
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2>High Scores</h2>
+                <button id="closeHighScores" class="close-btn" aria-label="Close High Scores">&times;</button>
+            </header>
+
+            <div class="modal-body">
+                <div id="highScoresList" class="high-scores-list">
+                    <!-- High scores will be populated here -->
+                </div>
+                <button id="clearScoresButton" class="btn btn-danger">Clear All Scores</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Elements -->
+    <audio preload="auto" id="audioShoot">
+        <source src="sounds/shoot.mp3" type="audio/mpeg">
+        <source src="sounds/shoot.ogg" type="audio/ogg">
+    </audio>
+    <audio preload="auto" id="audioExplosion">
+        <source src="sounds/explosion.mp3" type="audio/mpeg">
+        <source src="sounds/explosion.ogg" type="audio/ogg">
+    </audio>
+    <audio preload="auto" id="audioHit">
+        <source src="sounds/hit.mp3" type="audio/mpeg">
+        <source src="sounds/hit.ogg" type="audio/ogg">
+    </audio>
+    <audio preload="auto" id="audioPowerup">
+        <source src="sounds/powerup.mp3" type="audio/mpeg">
+        <source src="sounds/powerup.ogg" type="audio/ogg">
+    </audio>
+    <audio preload="auto" id="audioBackground" loop>
+        <source src="sounds/background.mp3" type="audio/mpeg">
+        <source src="sounds/background.ogg" type="audio/ogg">
+    </audio>
+
+    <!-- Game Scripts -->
+    <script src="audio-generator.js"></script>
+    <script src="audio-manager.js"></script>
+    <script src="audio-ui-integration.js"></script>
+    <script src="immersive-effects.js"></script>
+    <script src="performance-tracker.js"></script>
+    <script type="module" src="script.js"></script>
+    <script src="game-enhancements.js"></script>
+    <script src="immersive-integration.js"></script>
+    <script src="game-audio-integration.js"></script>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => console.log('SW registered'))
+                    .catch(error => console.log('SW registration failed'));
+            });
+        }
+    </script>
+</body>
+</html>

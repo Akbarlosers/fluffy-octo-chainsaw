@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordStrike - Dictionary Validator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .stat-card h3 {
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+        
+        .validation-results {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .validation-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #28a745;
+        }
+        
+        .validation-item.error {
+            border-left-color: #dc3545;
+        }
+        
+        .validation-item .icon {
+            font-size: 1.5em;
+            margin-right: 15px;
+        }
+        
+        .word-samples {
+            margin-top: 30px;
+        }
+        
+        .category-section {
+            margin-bottom: 30px;
+        }
+        
+        .category-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .word-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .word-tag {
+            background: #e9ecef;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #495057;
+        }
+        
+        .word-tag.easy { background: #d4edda; color: #155724; }
+        .word-tag.medium { background: #fff3cd; color: #856404; }
+        .word-tag.hard { background: #f8d7da; color: #721c24; }
+        .word-tag.special { background: #d1ecf1; color: #0c5460; }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .button-group {
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 WordStrike Dictionary Validator</h1>
+        <p class="subtitle">Indonesian Word Dictionary Quality Check</p>
+        
+        <div class="stats" id="stats"></div>
+        
+        <div class="validation-results" id="validation"></div>
+        
+        <div class="button-group">
+            <button onclick="showSamples()">📝 Show Word Samples</button>
+            <button onclick="downloadReport()">📥 Download Report</button>
+        </div>
+        
+        <div class="word-samples" id="samples" style="display: none;"></div>
+    </div>
+    
+    <script>
+        let wordsData = null;
+        
+        // Load and validate dictionary
+        fetch('words.json')
+            .then(response => response.json())
+            .then(data => {
+                wordsData = data;
+                validateDictionary(data);
+            })
+            .catch(error => {
+                document.getElementById('validation').innerHTML = `
+                    <div class="validation-item error">
+                        <span class="icon">❌</span>
+                        <div>Error loading dictionary: ${error.message}</div>
+                    </div>
+                `;
+            });
+        
+        function validateDictionary(data) {
+            const stats = {
+                easy: data.easy.length,
+                medium: data.medium.length,
+                hard: data.hard.length,
+                special: data.special.length,
+                total: data.easy.length + data.medium.length + data.hard.length + data.special.length
+            };
+            
+            // Display stats
+            document.getElementById('stats').innerHTML = `
+                <div class="stat-card">
+                    <h3>Easy Words</h3>
+                    <div class="number">${stats.easy}</div>
+                    <small>2-5 letters</small>
+                </div>
+                <div class="stat-card">
+                    <h3>Medium Words</h3>
+                    <div class="number">${stats.medium}</div>
+                    <small>6-8 letters</small>
+                </div>
+                <div class="stat-card">
+                    <h3>Hard Words</h3>
+                    <div class="number">${stats.hard}</div>
+                    <small>9-15 letters</small>
+                </div>
+                <div class="stat-card">
+                    <h3>Special Words</h3>
+                    <div class="number">${stats.special}</div>
+                    <small>10-20 letters</small>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Words</h3>
+                    <div class="number">${stats.total}</div>
+                    <small>All categories</small>
+                </div>
+            `;
+            
+            // Validation checks
+            const validations = [];
+            
+            // Check for duplicates
+            const allWords = [...data.easy, ...data.medium, ...data.hard, ...data.special];
+            const uniqueWords = new Set(allWords);
+            const hasDuplicates = allWords.length !== uniqueWords.size;
+            
+            validations.push({
+                pass: !hasDuplicates,
+                message: hasDuplicates 
+                    ? `Found ${allWords.length - uniqueWords.size} duplicate words`
+                    : 'No duplicate words found'
+            });
+            
+            // Check word lengths
+            const easyLengthCheck = data.easy.every(w => w.length >= 2 && w.length <= 5);
+            validations.push({
+                pass: easyLengthCheck,
+                message: easyLengthCheck 
+                    ? 'All easy words are 2-5 letters'
+                    : 'Some easy words have incorrect length'
+            });
+            
+            const mediumLengthCheck = data.medium.every(w => w.length >= 4 && w.length <= 8);
+            validations.push({
+                pass: mediumLengthCheck,
+                message: mediumLengthCheck 
+                    ? 'All medium words are 4-8 letters'
+                    : 'Some medium words have incorrect length'
+            });
+            
+            const hardLengthCheck = data.hard.every(w => w.length >= 9 && w.length <= 20);
+            validations.push({
+                pass: hardLengthCheck,
+                message: hardLengthCheck 
+                    ? 'All hard words are 9-20 letters'
+                    : 'Some hard words have incorrect length'
+            });
+            
+            const specialLengthCheck = data.special.every(w => w.length >= 10 && w.length <= 25);
+            validations.push({
+                pass: specialLengthCheck,
+                message: specialLengthCheck 
+                    ? 'All special words are 10-25 letters'
+                    : 'Some special words have incorrect length'
+            });
+            
+            // Check for English words (basic check)
+            const englishPattern = /^[a-z]+$/i;
+            const suspiciousWords = allWords.filter(w => {
+                // Common English-only letter patterns
+                return /tion$|ship$|ment$|ness$|able$|ible$|ful$|less$/i.test(w);
+            });
+            
+            validations.push({
+                pass: suspiciousWords.length === 0,
+                message: suspiciousWords.length === 0
+                    ? 'No obvious English words detected'
+                    : `Found ${suspiciousWords.length} potentially English words`
+            });
+            
+            // Check for minimum word count
+            validations.push({
+                pass: stats.total >= 1000,
+                message: stats.total >= 1000
+                    ? `Excellent word count: ${stats.total} words`
+                    : `Word count could be improved: ${stats.total} words`
+            });
+            
+            // Display validation results
+            const validationHTML = validations.map(v => `
+                <div class="validation-item ${v.pass ? '' : 'error'}">
+                    <span class="icon">${v.pass ? '✅' : '❌'}</span>
+                    <div>${v.message}</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('validation').innerHTML = `
+                <h2 style="margin-bottom: 20px;">Validation Results</h2>
+                ${validationHTML}
+            `;
+        }
+        
+        function showSamples() {
+            const samplesDiv = document.getElementById('samples');
+            
+            if (samplesDiv.style.display === 'none') {
+                const categories = ['easy', 'medium', 'hard', 'special'];
+                const samplesHTML = categories.map(cat => {
+                    const words = wordsData[cat];
+                    const sample = words.slice(0, 20);
+                    
+                    return `
+                        <div class="category-section">
+                            <h3>${cat.charAt(0).toUpperCase() + cat.slice(1)} Words (showing 20 of ${words.length})</h3>
+                            <div class="word-list">
+                                ${sample.map(w => `<span class="word-tag ${cat}">${w}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                samplesDiv.innerHTML = samplesHTML;
+                samplesDiv.style.display = 'block';
+            } else {
+                samplesDiv.style.display = 'none';
+            }
+        }
+        
+        function downloadReport() {
+            const report = {
+                timestamp: new Date().toISOString(),
+                statistics: {
+                    easy: wordsData.easy.length,
+                    medium: wordsData.medium.length,
+                    hard: wordsData.hard.length,
+                    special: wordsData.special.length,
+                    total: wordsData.easy.length + wordsData.medium.length + wordsData.hard.length + wordsData.special.length
+                },
+                allWords: {
+                    easy: wordsData.easy,
+                    medium: wordsData.medium,
+                    hard: wordsData.hard,
+                    special: wordsData.special
+                }
+            };
+            
+            const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'wordstrike-dictionary-report.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
+

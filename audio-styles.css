@@ -1,0 +1,330 @@
+/**
+ * WordStrike - Audio Settings Styles
+ * Styling for volume controls and audio settings UI
+ * 
+ * @version 2.2.0
+ */
+
+/* ===== AUDIO SETTINGS SECTION ===== */
+.audio-settings-section {
+    margin-top: 30px;
+    padding: 25px;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.6), rgba(20, 20, 60, 0.7));
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    border-radius: 15px;
+    backdrop-filter: blur(5px);
+}
+
+.audio-settings-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #00d4ff;
+    margin-bottom: 20px;
+    text-align: center;
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.6);
+    letter-spacing: 1px;
+}
+
+.volume-control {
+    margin-bottom: 20px;
+}
+
+.volume-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+}
+
+.volume-value {
+    color: #00d4ff;
+    font-weight: 700;
+    font-size: 1rem;
+    min-width: 45px;
+    text-align: right;
+}
+
+/* ===== CUSTOM SLIDER STYLES ===== */
+.volume-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.6), rgba(20, 20, 60, 0.8));
+    border: 1px solid rgba(0, 212, 255, 0.4);
+    border-radius: 5px;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.volume-slider:hover {
+    border-color: rgba(0, 212, 255, 0.6);
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+}
+
+/* Webkit (Chrome, Safari, Edge) */
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, #00d4ff, #00ff41);
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 
+        0 0 10px rgba(0, 212, 255, 0.6),
+        0 2px 5px rgba(0, 0, 0, 0.5);
+    transition: all 0.2s ease;
+}
+
+.volume-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+    box-shadow: 
+        0 0 15px rgba(0, 212, 255, 0.8),
+        0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+.volume-slider::-webkit-slider-thumb:active {
+    transform: scale(1.05);
+}
+
+/* Firefox */
+.volume-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, #00d4ff, #00ff41);
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 
+        0 0 10px rgba(0, 212, 255, 0.6),
+        0 2px 5px rgba(0, 0, 0, 0.5);
+    transition: all 0.2s ease;
+}
+
+.volume-slider::-moz-range-thumb:hover {
+    transform: scale(1.15);
+    box-shadow: 
+        0 0 15px rgba(0, 212, 255, 0.8),
+        0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+.volume-slider::-moz-range-track {
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.6), rgba(20, 20, 60, 0.8));
+    border: 1px solid rgba(0, 212, 255, 0.4);
+    border-radius: 5px;
+    height: 8px;
+}
+
+/* ===== MUTE BUTTON ===== */
+.mute-button-container {
+    margin-top: 25px;
+    text-align: center;
+}
+
+.mute-button {
+    padding: 12px 30px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.7), rgba(20, 20, 60, 0.8));
+    border: 2px solid rgba(0, 212, 255, 0.5);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 
+        0 0 15px rgba(0, 212, 255, 0.3),
+        0 4px 10px rgba(0, 0, 0, 0.5);
+    letter-spacing: 0.5px;
+}
+
+.mute-button:hover {
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(20, 20, 60, 0.9));
+    border-color: rgba(0, 212, 255, 0.8);
+    box-shadow: 
+        0 0 20px rgba(0, 212, 255, 0.5),
+        0 5px 15px rgba(0, 0, 0, 0.6);
+    transform: translateY(-2px);
+}
+
+.mute-button:active {
+    transform: translateY(0);
+    box-shadow: 
+        0 0 15px rgba(0, 212, 255, 0.4),
+        0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.mute-button.muted {
+    background: linear-gradient(135deg, rgba(255, 0, 0, 0.3), rgba(60, 20, 20, 0.8));
+    border-color: rgba(255, 0, 0, 0.5);
+}
+
+.mute-button.muted:hover {
+    background: linear-gradient(135deg, rgba(255, 0, 0, 0.4), rgba(60, 20, 20, 0.9));
+    border-color: rgba(255, 0, 0, 0.7);
+}
+
+.mute-icon {
+    margin-right: 8px;
+    font-size: 1.2rem;
+}
+
+/* ===== TEST BUTTONS ===== */
+.test-buttons-container {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.test-sound-btn {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, rgba(0, 100, 150, 0.6), rgba(0, 50, 100, 0.8));
+    border: 1px solid rgba(0, 212, 255, 0.4);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.test-sound-btn:hover {
+    background: linear-gradient(135deg, rgba(0, 150, 200, 0.7), rgba(0, 75, 125, 0.9));
+    border-color: rgba(0, 212, 255, 0.6);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    transform: translateY(-1px);
+}
+
+.test-sound-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* ===== AUDIO ICON (TOP-RIGHT) ===== */
+.audio-icon-container {
+    position: fixed;
+    top: 20px;
+    right: 70px;
+    z-index: 1000;
+}
+
+.audio-toggle-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(20, 20, 60, 0.9));
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(0, 212, 255, 0.4);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 
+        0 0 12px rgba(0, 212, 255, 0.2),
+        0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.audio-toggle-icon:hover {
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(20, 20, 60, 0.95));
+    box-shadow: 
+        0 0 18px rgba(0, 212, 255, 0.4),
+        0 4px 10px rgba(0, 0, 0, 0.6);
+    transform: scale(1.05);
+}
+
+.audio-toggle-icon.muted {
+    background: linear-gradient(135deg, rgba(255, 0, 0, 0.3), rgba(60, 20, 20, 0.9));
+    border-color: rgba(255, 0, 0, 0.5);
+}
+
+.audio-icon {
+    font-size: 1.2rem;
+    filter: drop-shadow(0 0 4px rgba(0, 212, 255, 0.6));
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 768px) {
+    .audio-settings-section {
+        padding: 20px 15px;
+        margin-top: 20px;
+    }
+    
+    .audio-settings-title {
+        font-size: 1.3rem;
+    }
+    
+    .volume-label {
+        font-size: 0.9rem;
+    }
+    
+    .volume-value {
+        font-size: 0.95rem;
+    }
+    
+    .mute-button {
+        padding: 10px 25px;
+        font-size: 0.95rem;
+    }
+    
+    .test-sound-btn {
+        padding: 7px 14px;
+        font-size: 0.8rem;
+    }
+    
+    .audio-toggle-icon {
+        width: 32px;
+        height: 32px;
+        right: 60px;
+    }
+    
+    .audio-icon {
+        font-size: 1rem;
+    }
+}
+
+/* ===== VOLUME INDICATOR ANIMATION ===== */
+@keyframes volumePulse {
+    0%, 100% {
+        box-shadow: 
+            0 0 10px rgba(0, 212, 255, 0.3),
+            0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+    50% {
+        box-shadow: 
+            0 0 20px rgba(0, 212, 255, 0.6),
+            0 3px 8px rgba(0, 0, 0, 0.4);
+    }
+}
+
+.volume-slider:active {
+    animation: volumePulse 0.5s ease-in-out;
+}
+
+/* ===== ACCESSIBILITY ===== */
+.volume-slider:focus {
+    outline: 2px solid rgba(0, 212, 255, 0.6);
+    outline-offset: 2px;
+}
+
+.mute-button:focus,
+.test-sound-btn:focus,
+.audio-toggle-icon:focus {
+    outline: 2px solid rgba(0, 212, 255, 0.6);
+    outline-offset: 2px;
+}
+
+/* ===== VISUAL FEEDBACK ===== */
+.volume-control.changing .volume-value {
+    color: #00ff41;
+    text-shadow: 0 0 8px rgba(0, 255, 65, 0.8);
+    transition: all 0.2s ease;
+}
+
